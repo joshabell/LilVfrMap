@@ -1,0 +1,8 @@
+# Copy to settings.toml on the CIRCUITPY drive and fill in your values.
+# Keep settings.toml out of git: it holds your passwords.
+
+CIRCUITPY_WIFI_SSID = "YOUR WIFI NETWORK HERE"
+CIRCUITPY_WIFI_PASSWORD = "YOUR WIFI PASSWORD HERE"
+
+# Free API key from https://www.checkwxapi.com/
+CHECKWX_API_KEY = "YOUR CHECKWX API KEY HERE"

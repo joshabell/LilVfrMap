@@ -27,10 +27,35 @@ A simple to build 8x8 VFR/IFR Map using CircuitPython, ESP32, and Neopixels.
 ## Build Instructions
 
 
-1. Install CircuitPython on the ESP32 Boards
-1. Create a `secrets.py` with your WIFI info and go create a free account on https://www.checkwxapi.com/. (You need to get an API key)
-1. Select the stations you want to monitor
+1. Install CircuitPython 11 on the ESP32 board (https://circuitpython.org/board/lolin_s2_mini/). If the board has a CircuitPython 7 era bootloader, the firmware will not fit: use the board page's "Open Installer" (or `esptool`) to do a full erase and install, which also updates the partition layout and the TinyUF2 bootloader.
+1. Copy these libraries from the [CircuitPython 11.x library bundle](https://circuitpython.org/libraries) into `lib/` on the CIRCUITPY drive: `adafruit_requests.mpy`, `adafruit_connection_manager.mpy`, `neopixel.mpy`, `adafruit_pixelbuf.mpy`
+1. Go create a free account on https://www.checkwxapi.com/ and get an API key. Copy `src/settings_example.toml` to `settings.toml` on the CIRCUITPY drive and fill in your WiFi and API key.
+1. Select the stations you want to monitor in `src/stations.json` (`"favorite": true` makes that airport blink)
+1. Copy the code to the board with `./deploy.sh` (or `build.cmd` on Windows)
 1. Create an 8x8 photo for the frame ([example](./resources/map.png)) I put mine together with FAA maps available online (https://www.faa.gov/air_traffic/flight_info/aeronav/productcatalog/vfrcharts/)
 1. Solder the neopixels in an easy to wire order (shortest distance isn't always easiest!)
 1. Punch out the airport locations
 1. Put it all together
+
+## Colors
+
+| Color | Meaning |
+|-------|---------|
+| Green | VFR |
+| Blue | MVFR |
+| Red | IFR |
+| Magenta | LIFR |
+| Off | No data |
+| White | Starting up (after power on) |
+
+## Staying Online
+
+The map is meant to run unattended for months:
+
+* All stations are fetched in a single request every `refresh_rate` minutes (144 requests/day at the default 10, well under the free CheckWX limit).
+* Network errors are retried with backoff. If nothing succeeds for 30 minutes the LEDs go dark (so old weather isn't shown as current) and the board reboots.
+* A hardware watchdog reboots the board if the code ever hangs for 60 seconds.
+* The board reboots itself every `reboot_hours` hours (default 6, `0` disables). The LEDs keep their colors through these reboots.
+* `safemode.py` reboots the board if CircuitPython ever lands in safe mode (e.g. after a brownout).
+
+To debug, connect to the USB serial console (115200 baud). Press Ctrl-C to stop the map and get a REPL; the watchdog is turned off when you do.

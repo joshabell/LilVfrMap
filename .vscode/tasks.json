@@ -6,7 +6,8 @@
         {
             "label": "Push To CircuitPython",
             "type": "shell",
-            "command": ".\\build.cmd"
+            "command": "./deploy.sh",
+            "windows": { "command": ".\\build.cmd" }
         }
     ]
 }
